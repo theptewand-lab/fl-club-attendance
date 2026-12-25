@@ -290,19 +290,27 @@ function csv() {
 }
 
 (async () => {
+  await window.inapp;
   if (DEMO) {
     $('#demo').hidden = false;
-    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'demo.js?v=3'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'demo.js?v=4'; s.onload = ok; s.onerror = no; document.head.append(s); });
     S.token = 'demo';
   } else {
     S.token = store.get('club-token');
     try { pending = JSON.parse(store.get('club-pending')) || {}; } catch { }
   }
-  if (!S.token) return askLogin();
-  const go = () => load().catch(e => {
-    if (e.code === 'auth') return askLogin(e.message);
+  // ลิงก์สำหรับครู (#k=รหัส): เข้าให้เองโดยไม่ต้องพิมพ์ แล้วลบรหัสออกจากแถบที่อยู่
+  const u = new URLSearchParams(location.search), key = new URLSearchParams(location.hash.slice(1)).get('k') || u.get('k');
+  if (key) { u.delete('k'); history.replaceState(null, '', location.pathname + (u.size ? '?' + u : '')); }
+  const enter = async () => { S.token = (await api('login', { pin: key })).token; store.set('club-token', S.token); };
+  if (!S.token && !key) return askLogin();
+  let tried = false;
+  const go = async () => { show('loading'); if (!S.token) { tried = true; await enter(); } await load(); };
+  const start = () => go().catch(e => {
+    if (e.code === 'auth' && key && !tried) { S.token = null; return start(); }
+    if (e.code === 'auth' || (!e.net && !S.token)) return askLogin(e.message);
     $('#loading').innerHTML = `<img src="img/absent.webp" alt="" width="150" height="150"><p>${esc(e.message)}</p><button class="main">ลองใหม่</button>`;
-    $('#loading button').onclick = () => { $('#loading p').textContent = 'กำลังเปิดรายชื่อ'; go(); };
+    $('#loading button').onclick = () => { $('#loading p').textContent = 'กำลังเปิดรายชื่อ'; start(); };
   });
-  go();
+  start();
 })();
