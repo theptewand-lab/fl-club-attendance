@@ -292,7 +292,7 @@ function csv() {
 (async () => {
   if (DEMO) {
     $('#demo').hidden = false;
-    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'demo.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'demo.js?v=2'; s.onload = ok; s.onerror = no; document.head.append(s); });
     S.token = 'demo';
   } else {
     S.token = store.get('club-token');
