@@ -9,8 +9,8 @@
     return;
   }
   var stay; window.inapp = new Promise(function (ok) { stay = ok; });   // app.js รอจนกว่าจะเลือกใช้ต่อในแอป รหัสในลิงก์จึงไม่หายระหว่างย้าย
-  function go() {
-    if (line) { q.set(K, '1'); if (tried) q.set('r', Date.now()); location.href = link(); return; }
+  function go() {   // ถ้าลองทางของ LINE แล้วยังค้าง (again) ปุ่มจะเรียก Chrome/Safari โดยตรง
+    if (line && !again) { q.set(K, '1'); if (tried) q.set('r', Date.now()); location.href = link(); return; }
     q.delete(K); q.delete('r');
     var k = new URLSearchParams(location.hash.slice(1)).get('k'); if (android && k) q.set('k', k);   // intent:// ส่งส่วนหลัง # ไม่ได้
     location.href = android ? 'intent://' + link().split('#')[0].replace(/^https?:\/\//, '') + '#Intent;scheme=' + location.protocol.slice(0, -1) + ';action=android.intent.action.VIEW;end' : 'x-safari-' + link();
