@@ -98,7 +98,9 @@ let loadedAt = 0;
 async function load(quiet) {
   if (!quiet) show('loading');
   const r = await api('load');
-  S.students = r.students; S.marks = r.marks; S.off = r.off; loadedAt = Date.now();
+  const num = x => x.split('/').map(Number);
+  S.students = r.students.sort((a, b) => num(a.room)[0] - num(b.room)[0] || num(a.room)[1] - num(b.room)[1] || a.no - b.no);   // เรียงห้อง แล้วเลขที่
+  S.marks = r.marks; S.off = r.off; loadedAt = Date.now();
   for (const d in pending) for (const id in pending[d]) { const v = pending[d][id]; (S.marks[d] ||= {}); v ? S.marks[d][id] = v : delete S.marks[d][id]; }
   S.date ||= FRIDAYS.filter(d => d <= TODAY && !S.off[d]).pop() || FRIDAYS[0];
   draw(quiet);
